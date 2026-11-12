@@ -1,0 +1,22 @@
+[Unit]
+Description=Central Comercial AV API
+After=network.target postgresql.service ollama.service
+Wants=postgresql.service ollama.service
+
+[Service]
+Type=simple
+User=central_comercial_av_app
+Group=central_comercial_av_app
+WorkingDirectory=/opt/central-comercial-av/backend
+EnvironmentFile=-/etc/central-comercial-av/central.env
+ExecStart=/opt/central-comercial-av/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/central-comercial-av
+
+[Install]
+WantedBy=multi-user.target

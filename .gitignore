@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Runtime data
+logs/
+*.log
+backups/
+*.dump
+*.sql.gz
+*.bak
+*.tmp
+*.gguf
+*.safetensors
+/models/
+diagnostico-codex.txt
+coverage/
+
+# Frontend/build artifacts
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Local databases and temporary files
+*.sqlite3
+*.db
+tmp/
+temp/
+

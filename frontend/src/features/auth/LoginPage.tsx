@@ -1,0 +1,4 @@
+import type { FormEvent } from "react";
+import { useState } from "react";
+import { api } from "../../services/api";
+export function LoginPage({ onLogin }: { onLogin: () => void }) { const [token, setToken] = useState(""); const [error, setError] = useState(""); async function submit(event: FormEvent) { event.preventDefault(); try { await api.login(token); onLogin(); } catch (error) { setError(error instanceof Error ? error.message : "Falha no login"); } } return <main className="login-shell"><div className="login-card"><span className="eyebrow">CENTRAL COMERCIAL AV</span><h1>Acesso administrativo</h1><p className="muted">O token é enviado somente ao backend e não é armazenado no navegador.</p><form onSubmit={submit}><label>Token administrativo<input type="password" value={token} onChange={(event) => setToken(event.target.value)} required /></label><button className="primary">Entrar</button></form>{error && <p className="error">{error}</p>}</div></main>; }
