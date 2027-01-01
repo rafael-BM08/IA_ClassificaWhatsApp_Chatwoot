@@ -79,4 +79,6 @@ docs/*.jpg
 
 # Scripts de operacao/infra especificos do servidor da empresa (IPs, compartilhamentos SMB, firewall local)
 /scripts/
+infra/admin/backup-integral-smb.sh
+infra/admin/publish-panel-cleanup.sh
 
