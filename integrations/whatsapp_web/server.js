@@ -38,7 +38,10 @@ const qrPublisher = createQrPublisher(
 
 function auth(req) {
   const value = req.headers.authorization || "";
-  return token && value === `Bearer ${token}`;
+  const expected = `Bearer ${token}`;
+  const a = Buffer.from(value);
+  const b = Buffer.from(expected);
+  return Boolean(token) && a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 function json(res, code, value) {
   res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
