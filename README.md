@@ -37,6 +37,20 @@ Estrutura do frontend, por feature: `atendimentos`, `campanhas`, `clientes`, `pr
 
 Veja `docs/01_VISAO_GERAL.md` até `docs/11_TESTES_VALIDACOES.md` para a documentação técnica completa de arquitetura, banco de dados, regras de negócio e testes. Consulte `AGENTS.md` para as convenções do projeto.
 
+## Integração com o Chatwoot
+
+O [Chatwoot](https://www.chatwoot.com/) é uma ferramenta open-source de caixa de entrada/atendimento ao cliente (tipo um helpdesk omnichannel). Ele é opcional neste projeto e serve como **interface de atendimento para os vendedores**, enquanto a Central continua sendo o cérebro que classifica mensagens e decide o que fazer com cada uma.
+
+Como funciona, na prática:
+
+1. **Ingestão**: as mensagens recebidas no WhatsApp chegam primeiro na Central (via WhatsApp Web ou API oficial da Meta), onde são classificadas pelo LLM local.
+2. **Espelhamento**: a Central replica a conversa para uma caixa de entrada do Chatwoot usando a API pública dele (`chatwoot_bridge.py` em `backend/app/services/`), para que o vendedor acompanhe tudo na interface do Chatwoot em vez de uma tela própria.
+3. **Contexto automático**: depois de classificar a resposta, a Central aplica etiquetas no Chatwoot (`interessado`, `sem_interesse`, `solicitou_humano`, `nao_contatar`, `indefinido`) e adiciona uma nota privada na conversa com a oferta/campanha relacionada — visível só para os agentes, nunca enviada de volta ao cliente.
+4. **Roteamento**: a partir da etiqueta, o Chatwoot atribui a conversa a uma equipe/vendedor, tanto por automações nativas do próprio Chatwoot quanto por chamada direta da Central à API de atribuição.
+5. **Resposta manual**: o vendedor responde pela interface do Chatwoot normalmente; a Central não envia mensagens automáticas de volta nessa etapa, só cuida de classificação, roteamento e contexto.
+
+Essa ponte é opcional — o sistema funciona com a fila de atendimento própria (`frontend/src/features/atendimentos`) mesmo sem o Chatwoot configurado. A instalação/configuração do Chatwoot em si (incluindo um patch que adiciona uma aba de Campanhas à barra lateral dele) não faz parte deste repositório, por não ser código deste projeto.
+
 ## Rodando localmente
 
 1. Crie um banco PostgreSQL e configure as variáveis de ambiente (veja `backend/.env.example` e `.env.windows.example`/`.env.whatsapp.example`). **Nenhum segredo real deve ir para o `.env` versionado** — use apenas os arquivos `.example` como modelo e crie seu próprio `.env` local, que já está no `.gitignore`.
