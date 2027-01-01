@@ -1,67 +1,63 @@
 # Central Comercial AV
 
-Central de atendimento comercial com backend Python/FastAPI, PostgreSQL e futura integração com IA local.
+Central de atendimento comercial via WhatsApp com classificação assistida por IA local. O sistema recebe mensagens de clientes, classifica a intenção (interessado, sem interesse, pedir para não contatar, etc.) usando um modelo de linguagem rodando localmente (Ollama/Qwen), e encaminha para atendimento humano quando necessário — tudo com auditoria e controles de autorização.
 
-## Escopo atual
+> Projeto desenvolvido para uso interno de uma empresa. Este repositório contém apenas o código-fonte da aplicação; dados, backups de banco, credenciais e documentação operacional interna não fazem parte deste repositório (veja `.gitignore`).
 
-O MVP trabalha com campanhas e mensagens simuladas, classificação assistida por IA local e encaminhamento para atendimento humano. Não envia mensagens externas, não negocia, não fecha pedidos e não integra Oracle/WinThor.
+## O que o sistema faz
 
-## Estrutura
+- **Campanhas promocionais via WhatsApp**: o vendedor monta uma campanha (produto, oferta, destinatários autorizados) e o sistema envia as mensagens, com suporte a imagens em lote.
+- **Classificação automática de respostas**: cada resposta do cliente é classificada por um LLM local (sem enviar dados a serviços de terceiros) em categorias como `INTERESSADO`, `SEM_INTERESSE` ou `NAO_CONTATAR`, com prioridade determinística para pedidos de descadastro.
+- **Fila de atendimento humano**: quando a IA não resolve, a conversa é encaminhada para um vendedor, com bloqueio por atendimento, histórico e contexto comercial (produto/campanha de origem).
+- **Autenticação por perfil**: `ADMINISTRADOR` e `VENDEDOR`, com sessão HttpOnly + CSRF e senhas com Argon2id.
+- **Integração somente leitura com o ERP/força de vendas** para consultar clientes, produtos e estoque.
+- **Ponte opcional com Chatwoot** para usar a interface de campanhas dentro da ferramenta de atendimento já existente.
+- **Trilha de auditoria** para ações administrativas e envios, e uma rotina controlada de limpeza de dados de homologação.
 
-- `backend/app`: código da aplicação;
-- `backend/tests`: testes automatizados;
-- `backend/migrations`: migrações Alembic;
-- `frontend`: aplicação web;
-- `infra`: arquivos de infraestrutura e operação;
-- `docs`: documentação do projeto.
+## Arquitetura e stack
 
-Consulte `AGENTS.md` para as regras de organização, segurança, testes e versionamento.
+| Camada | Tecnologia |
+|---|---|
+| Backend | Python 3.14, FastAPI, SQLAlchemy, Alembic |
+| Banco de dados | PostgreSQL |
+| IA de classificação | Ollama rodando um modelo Qwen localmente (sem API externa) |
+| Frontend | React + TypeScript (Vite) |
+| Integração WhatsApp | WhatsApp Web (Node.js) e/ou API oficial da Meta |
+| Atendimento (opcional) | Ponte com Chatwoot |
+| Infraestrutura | systemd + Nginx (proxy local) |
 
-## Desenvolvimento local
+Estrutura do backend, por responsabilidade:
+- `api/` — rotas HTTP e dependências de autenticação/sessão.
+- `services/` — regras de negócio (campanhas, classificação, limpeza, sincronização).
+- `repositories/` — acesso a dados.
+- `models/` / `schemas/` — entidades SQLAlchemy e contratos Pydantic.
+- `integrations/` — adaptadores para IA local, WhatsApp e o ERP externo.
 
-O backend utiliza Python 3.14 e um ambiente virtual em `.venv/`.
+Estrutura do frontend, por feature: `atendimentos`, `campanhas`, `clientes`, `produtos`, `usuarios`, `configuracoes`, `auth`.
 
-As configurações locais devem ser fornecidas por variáveis de ambiente. Não armazene senhas, tokens ou arquivos `.env` no Git.
+Veja `docs/01_VISAO_GERAL.md` até `docs/11_TESTES_VALIDACOES.md` para a documentação técnica completa de arquitetura, banco de dados, regras de negócio e testes. Consulte `AGENTS.md` para as convenções do projeto.
 
-Após a criação do banco local, a variável `DATABASE_URL` pode apontar para o socket Unix do PostgreSQL, por exemplo:
+## Rodando localmente
 
-```text
-postgresql+psycopg://central_comercial_av_app@/central_comercial_av?host=/var/run/postgresql
-```
+1. Crie um banco PostgreSQL e configure as variáveis de ambiente (veja `backend/.env.example` e `.env.windows.example`/`.env.whatsapp.example`). **Nenhum segredo real deve ir para o `.env` versionado** — use apenas os arquivos `.example` como modelo e crie seu próprio `.env` local, que já está no `.gitignore`.
+2. Aplique as migrations com Alembic.
+3. Backend:
+   ```bash
+   CENTRAL_AV_ADMIN_TOKEN='defina-localmente' .venv/bin/uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+   ```
+4. Frontend:
+   ```bash
+   cd frontend && npm install && npm run build
+   ```
+5. Para classificação por IA, é necessário ter o Ollama rodando localmente com o modelo configurado (veja `infra/scripts/qwen3-1.7b-q4_k_m.Modelfile`).
 
-Esse formato pressupõe autenticação local `peer` e execução do serviço com a identidade de sistema correspondente. A API exige `CENTRAL_AV_ADMIN_TOKEN` para operações administrativas; o token deve ser fornecido somente no ambiente de execução.
+O projeto também é executável no Windows via `INICIAR_CENTRAL_AV_8512.bat`, que sobe backend e frontend juntos a partir das variáveis definidas em um `.env.windows` local (não versionado).
 
-Para executar a API localmente:
+## Segurança
 
-```bash
-CENTRAL_AV_ADMIN_TOKEN='defina-fora-do-Git' .venv/bin/uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
-```
+- Credenciais, tokens e dados reais de clientes nunca entram no repositório.
+- O token administrativo e as demais chaves são fornecidos só por variável de ambiente.
+- Testes automatizados não enviam mensagens reais nem usam dados de clientes.
+- Ambiente de homologação é isolado do envio real por padrão; o envio real exige habilitação explícita.
 
-O frontend React/TypeScript está em `frontend/`. Node.js 22 LTS e npm estão instalados; execute `npm install && npm run build` nessa pasta para gerar o bundle.
-O backend usa sessão administrativa com cookie HttpOnly e proteção CSRF. O serviço systemd mantém a API em `127.0.0.1:8000`; Nginx serve a interface e faz proxy em `127.0.0.1:8080`. Ambos permanecem inacessíveis diretamente pela rede.
-
-## Acesso pelo Windows via SSH
-
-Com o alias `iaserver` configurado no Windows, execute:
-
-```powershell
-ssh -N -L 8080:127.0.0.1:8080 iaserver
-```
-
-Mantenha essa janela aberta e acesse `http://localhost:8080`. O túnel não abre portas no servidor e PostgreSQL/Ollama continuam inacessíveis pela rede.
-
-Diagnóstico:
-
-```bash
-sudo systemctl status central-comercial-av nginx postgresql ollama
-sudo journalctl -u central-comercial-av -f
-curl http://127.0.0.1:8000/health
-curl http://127.0.0.1:8080/
-```
-
-## Refinamentos da Etapa 7
-
-Clientes aceitam formatos usuais de telefone brasileiro e são normalizados para E.164; a autorização de homologação começa desmarcada. Produtos e ofertas possuem validação decimal e edição controlada. Campanhas aceitam múltiplos itens e destinatários, preservam snapshots e recusam simulação sem dados obrigatórios ou após simulação concluída.
-
-A fila de atendimentos mostra nomes, telefone, última mensagem e estado legível. Após a transferência para atendimento humano, a interface não classifica novas mensagens e o backend mantém a proteção de estado. Os testes não alteram nem removem registros manuais.
-
+Veja `docs/SECURITY.md` e `AGENTS.md` para as diretrizes completas de segurança e operação.

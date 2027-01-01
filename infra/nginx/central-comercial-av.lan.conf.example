@@ -1,0 +1,28 @@
+# Configuração preparada para acesso somente pela LAN autorizada.
+# Não instalar sem confirmar firewall e IP/reserva DHCP.
+server {
+    listen 127.0.0.1:8080;
+    listen <IP_SERVIDOR>:8080;
+    server_name localhost <IP_SERVIDOR>;
+
+    allow 127.0.0.1;
+    allow <SUB_REDE_LAN>/24;
+    deny all;
+
+    root /opt/central-comercial-av/frontend/dist;
+    index index.html;
+
+    location / { try_files $uri /index.html; }
+    location /api/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    location /auth/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

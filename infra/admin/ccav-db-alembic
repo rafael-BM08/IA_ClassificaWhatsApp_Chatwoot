@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+
+if (( $# != 0 )); then
+    echo "uso: ccav-db-alembic" >&2
+    exit 64
+fi
+
+/usr/sbin/runuser -u postgres -- /usr/bin/psql --dbname=central_comercial_av \
+    --tuples-only --no-align --quiet \
+    --command='SET ROLE central_comercial_av_readonly; SELECT version_num FROM central_av.alembic_version LIMIT 1;'

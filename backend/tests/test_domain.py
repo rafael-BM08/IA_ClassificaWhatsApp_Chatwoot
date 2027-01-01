@@ -76,6 +76,28 @@ def test_deterministic_human_and_no_contact_rules() -> None:
     assert blocked.category == InterestCategory.NAO_CONTATAR
 
 
+def test_contextual_short_messages_and_negotiation() -> None:
+    classifier = OllamaClassifier(endpoint="http://127.0.0.1:1")
+    context = "Campanha: presente\nMensagem promocional: confira a oferta"
+    assert asyncio.run(classifier.classify("Quero", context)).category == InterestCategory.INTERESSADO
+    assert asyncio.run(classifier.classify("Gostei", context)).category == InterestCategory.INTERESSADO
+    assert asyncio.run(classifier.classify("Consegue um desconto?", context)).category == InterestCategory.INTERESSADO
+    assert asyncio.run(classifier.classify("Gostei, mas não quero receber mais mensagens", context)).category == InterestCategory.NAO_CONTATAR
+
+
+def test_no_contact_variants_have_priority() -> None:
+    classifier = OllamaClassifier(endpoint="http://127.0.0.1:1")
+    for message in ("Remova meu número", "Tira meu contato", "Retire meu telefone da lista", "Chega de mensagens", "Exclua meu cadastro de ofertas"):
+        result = asyncio.run(classifier.classify(message, "Campanha: presente"))
+        assert result.category == InterestCategory.NAO_CONTATAR
+
+
+def test_short_positive_message_without_campaign_context_is_not_universal_interest() -> None:
+    result = asyncio.run(OllamaClassifier(endpoint="http://127.0.0.1:1").classify("Quero"))
+    assert result.category == InterestCategory.INDEFINIDO
+    assert result.needs_human_review
+
+
 def test_ollama_failure_requires_human_review() -> None:
     result = asyncio.run(OllamaClassifier(endpoint="http://127.0.0.1:1", timeout=0.1).classify("Talvez"))
     assert result.category == InterestCategory.INDEFINIDO

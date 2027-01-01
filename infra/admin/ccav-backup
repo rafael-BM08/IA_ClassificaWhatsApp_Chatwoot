@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+
+if (( $# != 0 )); then
+    echo "uso: ccav-backup" >&2
+    exit 64
+fi
+
+backup_dir=/var/backups/central-comercial-av
+install -d -o root -g postgres -m 0750 "$backup_dir"
+timestamp=$(date -u +%Y%m%dT%H%M%SZ)
+output="$backup_dir/central_comercial_av_${timestamp}.dump"
+temporary="$(mktemp "$backup_dir/.central_comercial_av_${timestamp}.XXXXXX.dump")"
+trap 'rm -f -- "$temporary"' EXIT
+chown postgres:postgres "$temporary"
+chmod 0600 "$temporary"
+
+/usr/sbin/runuser -u postgres -- /usr/bin/pg_dump --format=custom --file="$temporary" central_comercial_av
+/usr/sbin/runuser -u postgres -- /usr/bin/pg_restore --list "$temporary" >/dev/null
+chown root:root "$temporary"
+chmod 0640 "$temporary"
+mv -- "$temporary" "$output"
+trap - EXIT
+printf 'backup criado: %s\n' "$output"

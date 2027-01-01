@@ -1,0 +1,6 @@
+contexto_campanha;resposta_cliente;classificacao
+Oferta de fardo de arroz 30kg;Nossa, que oferta maravilhosa, vou correr aí agora 🙄;SEM_INTERESSE
+Oferta de fardo de arroz 30kg;Número errado;NAO_CONTATAR
+Oferta de fardo de arroz 30kg;Pode me ligar?;SOLICITOU_HUMANO
+Oferta de óleo de soja (responda SIM para receber a tabela de preços);Sim;INTERESSADO
+Oferta de cerveja em fardo;Bom dia! Quem é você?;INDEFINIDO

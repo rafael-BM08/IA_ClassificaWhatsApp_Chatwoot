@@ -1,14 +1,20 @@
+import os
 from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+from app.db.migration_support import ensure_central_schema
 from app.models import (
     Base,
     entities,  # noqa: F401
 )
 
 config = context.config
+database_url = os.environ.get("CENTRAL_AV_DATABASE_URL")
+if database_url:
+    # Alembic Config uses ConfigParser interpolation; preserve percent-encoded URL credentials.
+    config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 if config.config_file_name:
     fileConfig(config.config_file_name)
 target_metadata = Base.metadata
@@ -23,6 +29,7 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     connectable = engine_from_config(config.get_section(config.config_ini_section, {}), prefix="sqlalchemy.", poolclass=pool.NullPool)
     with connectable.connect() as connection:
+        ensure_central_schema(connection)
         context.configure(connection=connection, target_metadata=target_metadata, version_table_schema="central_av")
         with context.begin_transaction():
             context.run_migrations()

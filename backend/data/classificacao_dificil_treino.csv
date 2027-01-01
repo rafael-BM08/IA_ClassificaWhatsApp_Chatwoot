@@ -1,0 +1,21 @@
+contexto_campanha;resposta_cliente;classificacao
+Oferta de café em caixa;Tá caro, mas se fizer 10% de desconto eu levo;INTERESSADO
+Oferta de café em caixa;Já comprei de outro fornecedor ontem;SEM_INTERESSE
+Oferta de café em caixa;kero 2 cx, manda o pix;INTERESSADO
+Oferta de café em caixa;Já falei que não quero, para de insistir;NAO_CONTATAR
+Oferta de fardo de arroz 30kg;Não quero arroz, mas vocês têm óleo?;INTERESSADO
+Oferta de fardo de arroz 30kg;Ok;INDEFINIDO
+Oferta de óleo de soja (responda SIM para receber a tabela de preços);Sim, não tenho interesse;SEM_INTERESSE
+Oferta de óleo de soja (responda SIM para receber a tabela de preços);Não quero falar com robô, me passa pra uma pessoa;SOLICITOU_HUMANO
+Oferta de óleo de soja (responda SIM para receber a tabela de preços);Como vocês conseguiram meu número? Vou denunciar;NAO_CONTATAR
+Oferta de fardo de refrigerante;Quanto custa? Esquece, achei mais barato em outro lugar;SEM_INTERESSE
+Oferta de fardo de refrigerante;Aceito, mas quero negociar direto com o gerente;SOLICITOU_HUMANO
+Oferta de fardo de refrigerante;Vou ver com meu sócio e te retorno;INTERESSADO
+Oferta de fardo de refrigerante;[áudio];INDEFINIDO
+Oferta de detergente em caixa;Ótimo preço, mas não consumo esse produto;SEM_INTERESSE
+Oferta de detergente em caixa;Aqui é a esposa dele, ele faleceu mês passado;NAO_CONTATAR
+Oferta de detergente em caixa;Vocês entregam na minha região?;INTERESSADO
+Oferta de detergente em caixa;Agora não, me chama de novo no ano que vem;SEM_INTERESSE
+Oferta de cerveja em fardo;SAIR;NAO_CONTATAR
+Oferta de cerveja em fardo;Atendente;SOLICITOU_HUMANO
+Oferta de cerveja em fardo;👎;SEM_INTERESSE

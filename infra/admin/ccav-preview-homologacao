@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+
+if (( $# != 0 )); then
+    echo "uso: ccav-preview-homologacao" >&2
+    exit 64
+fi
+
+cd /opt/central-comercial-av
+exec /usr/sbin/runuser -u central_comercial_av_app -- /usr/bin/env \
+    PYTHONPATH=/opt/central-comercial-av/backend \
+    /opt/central-comercial-av/.venv/bin/python \
+    /opt/central-comercial-av/backend/scripts/cleanup_homologacao.py \
+    --mode preview --integral

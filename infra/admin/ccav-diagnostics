@@ -1,0 +1,22 @@
+#!/bin/bash
+set -u
+
+if (( $# != 0 )); then
+    echo "uso: ccav-diagnostics" >&2
+    exit 64
+fi
+
+printf '%s\n' '== serviços =='
+for unit in central-comercial-av postgresql ollama nginx; do
+    printf '%-24s' "$unit"
+    /usr/bin/systemctl is-active "$unit" 2>/dev/null || true
+done
+
+printf '%s\n' '== portas locais =='
+/usr/bin/ss -ltn 2>/dev/null | /usr/bin/grep -E '127\.0\.0\.1:(8000|8080|5432|11434)\b' || true
+
+printf '%s\n' '== API =='
+/usr/bin/curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8000/health || true
+printf '\n%s\n' '== armazenamento e memória =='
+/usr/bin/df -h /opt/central-comercial-av /var/backups/central-comercial-av 2>/dev/null || true
+/usr/bin/free -h 2>/dev/null || true

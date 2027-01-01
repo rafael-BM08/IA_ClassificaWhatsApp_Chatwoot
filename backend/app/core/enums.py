@@ -21,8 +21,10 @@ class InterestCategory(StrEnum):
 
 class CampaignStatus(StrEnum):
     RASCUNHO = "RASCUNHO"
+    AGENDADA = "AGENDADA"
     PRONTA = "PRONTA"
     SIMULADA = "SIMULADA"
+    ENVIO_SOLICITADO = "ENVIO_SOLICITADO"
     ENCERRADA = "ENCERRADA"
 
 
@@ -34,4 +36,9 @@ class SimulationStatus(StrEnum):
 class MessageMode(StrEnum):
     SIMULADA = "SIMULADA"
     REAL_BLOQUEADA = "REAL_BLOQUEADA"
+
+
+class UserRole(StrEnum):
+    ADMINISTRADOR = "ADMINISTRADOR"
+    VENDEDOR = "VENDEDOR"
 

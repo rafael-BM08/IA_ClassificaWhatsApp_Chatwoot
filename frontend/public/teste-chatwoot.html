@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Teste de atendimento Chatwoot</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 680px; margin: 48px auto; padding: 0 20px; color: #18342b; }
+      label { display: block; margin: 24px 0 8px; font-weight: 600; }
+      input { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid #8fa69d; border-radius: 6px; }
+      button { margin-top: 14px; padding: 12px 18px; color: #fff; background: #17654c; border: 0; border-radius: 6px; cursor: pointer; }
+      button:focus-visible, input:focus-visible { outline: 3px solid #e1aa2d; outline-offset: 2px; }
+      .hint { color: #4b665c; }
+      #status { min-height: 1.5em; }
+    </style>
+  </head>
+  <body>
+    <h1>Teste de atendimento</h1>
+    <p>Esta página é separada da interface da Central. O botão abre a conversa diretamente no Chatwoot.</p>
+    <label for="token">Token da caixa de entrada Site</label>
+    <input id="token" type="text" autocomplete="off" spellcheck="false" placeholder="Cole o websiteToken mostrado pelo Chatwoot" />
+    <button id="start" type="button">Abrir chat de teste</button>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p class="hint">O token está no trecho de instalação em Chatwoot → Configurações → Caixas de Entrada → sua caixa Site → Configuração. Copie somente o valor de <code>websiteToken</code>.</p>
+    <script>
+      const baseUrl = 'http://<IP_DO_SERVIDOR_CHATWOOT>:3001';
+      const button = document.getElementById('start');
+      const status = document.getElementById('status');
+      button.addEventListener('click', () => {
+        const token = document.getElementById('token').value.trim();
+        if (!token || !/^[a-zA-Z0-9_-]+$/.test(token)) {
+          status.textContent = 'Cole somente o valor do websiteToken, sem aspas ou o código inteiro.';
+          return;
+        }
+        const chatUrl = new URL('/widget', baseUrl);
+        chatUrl.searchParams.set('website_token', token);
+        status.textContent = 'Abrindo a conversa...';
+        window.location.assign(chatUrl.href);
+      });
+    </script>
+  </body>
+</html>

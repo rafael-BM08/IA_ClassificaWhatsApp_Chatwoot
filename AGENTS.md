@@ -45,3 +45,36 @@
 - Simulação deve ser idempotente e rejeitar campanhas sem item promocional ou destinatário autorizado.
 - A interface pode ocultar ações incompatíveis, mas a API deve continuar impondo estados e bloqueios.
 
+## Autenticação individual
+
+- Usuários individuais usam Argon2id; senhas nunca são persistidas ou registradas em texto puro.
+- O token administrativo legado permanece disponível durante a transição e não deve ser removido sem validação do primeiro administrador.
+- Rotas administrativas devem verificar o perfil no backend; vendedores ficam restritos a atendimentos autorizados.
+- A atribuição de atendimento deve bloquear a conversa no PostgreSQL antes de verificar e gravar o vendedor.
+- Migrations exigem backup confirmado e `alembic current` validado antes da execução.
+- Ao trocar sessão no frontend, resetar navegação, notificações e componentes administrativos; nunca confiar apenas no menu oculto.
+- Vendedor só pode registrar ou finalizar atendimento que esteja atribuído ao seu próprio `user_id`.
+
+## Interface e acessibilidade
+
+- O shell visual fica em `frontend/src/app`, `components/layout` e `styles.css`; páginas de negócio permanecem em `features/`.
+- Chamadas HTTP devem continuar centralizadas em `services/api.ts`; componentes visuais não devem duplicar regras de negócio ou autorização.
+- A interface deve manter o aviso permanente de homologação e nunca sugerir que mensagens simuladas foram entregues.
+- Novos controles precisam possuir foco visível, labels associados, estados de carregamento/erro e navegação utilizável por teclado.
+- Alterações visuais devem preservar a navegação por perfil, os estados da conversa e os controles de segurança do backend.
+- A imagem de referência só pode ser considerada reproduzida quando estiver disponível para inspeção; na ausência dela, registrar a limitação e validar pela especificação documentada.
+- A busca da fila é local sobre as conversas carregadas; não deve ser apresentada como consulta completa ao banco.
+- Mudanças de estado da conversa ativa devem sincronizar seleção, filtro e lista sem limpar o histórico desnecessariamente.
+- Mensagens simuladas devem ser identificadas visualmente como `Simulação`; isso não altera `modo` ou `status_envio` persistidos.
+- A composição de campanhas deve permanecer no backend; o frontend apresenta a prévia retornada e não duplica formatação de preços.
+- Contexto comercial para vendedores é somente leitura e deve usar `mensagens.campanha_id` e snapshots de `campanha_itens`, nunca preços atuais para reescrever histórico.
+- Listagens administrativas que exibem contagens devem obtê-las do backend, não de estado transitório do React.
+- O resultado de uma campanha deve exibir `campanhas.mensagem`, snapshots de `campanha_itens` e status individuais dos destinatários, sem substituir valores históricos por dados atuais.
+- O contexto comercial é leitura autenticada para operadores; escritas administrativas devem continuar protegidas por autorização de perfil no backend.
+- Classificação curta positiva só pode ser promovida a interesse quando houver contexto comercial; não criar regras universais baseadas em uma única palavra.
+- Revisões humanas devem preservar a classificação original, registrar responsável, data, decisão, justificativa e eventual encaminhamento.
+- Pedidos inequívocos de descadastramento devem ter prioridade determinística sobre a IA e bloquear novos contatos promocionais.
+- Limpeza total de homologação só pode ser iniciada pelo painel por um `ADMINISTRADOR`, após reautenticação, frase literal, inventário dinâmico e confirmação transacional. O frontend nunca escolhe tabelas e vendedores não recebem a rota.
+- A limpeza bloqueia tabelas não mapeadas, preserva somente `usuarios` e `alembic_version`, mantém constraints ativas e usa lock advisory/locks de tabela; falhas devem produzir rollback integral.
+- Acesso LAN só pode ser liberado após confirmar interface, sub-rede e firewall; PostgreSQL, FastAPI e Ollama devem permanecer em loopback.
+

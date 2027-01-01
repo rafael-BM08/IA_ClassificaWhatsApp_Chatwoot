@@ -12,6 +12,8 @@ venv/
 .env
 .env.*
 !.env.example
+!.env.windows.example
+!.env.whatsapp.example
 *.pem
 *.key
 *.crt
@@ -43,9 +45,38 @@ build/
 .DS_Store
 *.swp
 
-# Local databases and temporary files
+# Local databases e dados reais
 *.sqlite3
 *.db
 tmp/
 temp/
+whatsapp-web-session/
+postgresql-data/
+
+# Pacotes de migração/backup entre máquinas (contêm dumps e .env reais)
+MIGRACAO_MAQUINA/
+RECUPERACAO/
+
+# Laboratório local do Chatwoot (instalação completa de terceiros, com seu próprio .env)
+laboratorio_chatwoot/
+
+# Documentos comerciais/administrativos (não fazem parte do código)
+docs/propostas/
+
+# Diário de engenharia interno (etapas, auditorias, planos, evidências) — não é portfólio público
+docs/ETAPA_*.md
+docs/GUIA_*.md
+docs/AUDITORIA_*.md
+docs/INVENTARIO_*.md
+docs/PLANO_*.md
+docs/patches/
+docs/*.json
+docs/*.png
+docs/*.jpg
+
+# Changelog interno (historico com IPs e detalhes operacionais da infra da empresa)
+/CHANGELOG.md
+
+# Scripts de operacao/infra especificos do servidor da empresa (IPs, compartilhamentos SMB, firewall local)
+/scripts/
 
